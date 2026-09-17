@@ -3,6 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
+  /* ── Core palette — unchanged, this is the app's identity ─────────────── */
   --brown:   #dda15e;
   --cream:   #fefae0;
   --sage:    #ccd5ae;
@@ -16,6 +17,43 @@
   --text:    #4a3520;
   --muted:   #8a7260;
   --border:  rgba(221,161,94,0.22);
+
+  /* A second, softer border for internal dividers, so every edge in the UI
+     isn't the same weight — the old single --border was doing both jobs. */
+  --border-soft: rgba(221,161,94,0.13);
+  --text-dim:    #6b5540;   /* between --text and --muted; was missing */
+
+  /* ── Reminder type accents — THE single source of truth ──────────────────
+     These previously existed in FOUR places that disagreed with each other:
+     .card[data-type] in cards.css, .tag-* in cards.css, the `typeColors`
+     object in js/reminders.js, and _TYPE_META in backend/scheduler.py. Two
+     of the six types (dues, office) existed in none of them and rendered
+     grey. Everything now reads from these variables; the backend table is
+     commented to point here.
+
+     Four warm hues for personal life, two cooler ones for the money/work
+     types — so "is this mine or is this admin" is legible at a glance
+     before you've read a word of the card. */
+  --t-important: #c0521f;   /* rust — loudest, it should be */
+  --t-health:    #6f8f4f;   /* deepened sage, readable on white */
+  --t-routine:   #c98a3c;   /* the brand brown, darkened for contrast */
+  --t-personal:  #6b4f8a;   /* plum */
+  --t-dues:      #2f7a76;   /* teal — cool, so money reads as admin */
+  --t-office:    #4a6c9b;   /* slate blue — cool, same reason */
+  --t-fallback:  #a89a8a;
+
+  /* ── Elevation — one warm-tinted scale instead of ad hoc rgba per file ── */
+  --sh-1: 0 1px 2px rgba(74,53,32,0.05);
+  --sh-2: 0 2px 8px rgba(74,53,32,0.07);
+  --sh-3: 0 6px 20px rgba(74,53,32,0.10);
+  --sh-4: 0 12px 34px rgba(74,53,32,0.14);
+
+  /* ── Radii — deliberately NOT all the same. Bigger surfaces get bigger
+     corners, so size carries hierarchy instead of every box looking alike. */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
 
   --app-w:   640px;
   --nav-h:   70px;
@@ -89,4 +127,45 @@ body {
 @keyframes offlineSlideDown {
   from { transform: translateY(-100%); }
   to   { transform: translateY(0); }
+}
+
+/* ── Keyboard focus ───────────────────────────────────────────────────────
+   There was no visible focus state anywhere in the app, which made it
+   unusable by keyboard. :focus-visible only, so it never fires on a mouse
+   click — the reason a global outline usually gets deleted again. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--t-routine);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ── Selection ─────────────────────────────────────────────────────────── */
+::selection { background: var(--sage); color: var(--text); }
+
+/* ── Scrollbars — the chat panel and settings both scroll; the default
+   grey bar is the one piece of unstyled chrome left in the UI. ───────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(221,161,94,0.4) transparent;
+}
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(221,161,94,0.4);
+  border-radius: var(--r-pill);
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(221,161,94,0.6); }
+
+/* ── Reduced motion ──────────────────────────────────────────────────────
+   The app has card entrance staggering, a pulsing record button, an
+   expanding mic ring and a shimmering skeleton — four simultaneous
+   animations, which is exactly the situation this media query exists for.
+   Everything still WORKS, it just stops moving. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

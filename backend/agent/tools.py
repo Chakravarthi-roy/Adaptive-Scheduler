@@ -14,18 +14,26 @@ from datetime import datetime, date, timedelta
 from database import SessionLocal, Reminder
 from sqlalchemy import or_
 import re
+import json   # participants is a JSON-encoded text column
 
 # Used only when a reminder has no duration_minutes stored (legacy data, or the
 # user left the modal field blank). "important" is deliberately not defaulted
 # here — the create workflow asks about it once instead, since it drives the
 # follow-up timing. Everything else gets a silent, reasonable assumption.
+# Types must match agent/prompts.py and scheduler.py's _TYPE_META. "casual"
+# was in here and nowhere else the agent could actually produce; "dues" and
+# "office" were producible and missing from here.
 _DURATION_FALLBACK = {
-    "casual":  0,
-    "routine": 0,
-    "personal": 30,
-    "health":  30,
+    "routine":   0,
+    "personal":  30,
+    "health":    30,
+    "office":    30,   # a standup/sync — short by default
+    "dues":      10,   # paying something is quick; the deadline is the point
     "important": 60,
 }
+
+# Types where assuming "instant" is always safe, used when nothing is stored.
+_INSTANT_TYPES = ("routine",)
 
 _STOPWORDS = {
     "a", "an", "the", "i", "did", "do", "does", "attend",
@@ -88,6 +96,29 @@ def get_all_reminders_tool(user_id: str) -> list:
         db.close()
 
 
+# Fields the agent is allowed to change, and how to coerce each one. The
+# *_minutes columns are strings in the DB, hence str() on those.
+#
+# WHY THIS EXISTS: the previous version of this function only ever wrote
+# title, datetime, location and the three *_minutes fields. `type`, `repeat`,
+# `participants` and `action_label` were accepted from the model, silently
+# dropped, and then reported back as a successful update \u2014 so "mark that
+# important" or "make it daily" replied "done!" and changed nothing. The
+# prompt has always told the model every field is updatable; this is the
+# half that wasn't true.
+_UPDATABLE_FIELDS = {
+    "title":             lambda v: str(v),
+    "location":          lambda v: str(v) if v else None,
+    "type":              lambda v: str(v),
+    "repeat":            lambda v: str(v) if v else "none",
+    "action_label":      lambda v: str(v) if v else None,
+    "participants":      lambda v: json.dumps(v if isinstance(v, list) else []),
+    "pre_alert_minutes": lambda v: str(int(v)),
+    "follow_up_minutes": lambda v: str(int(v)),
+    "duration_minutes":  lambda v: str(int(v)) if v not in (None, "") else None,
+}
+
+
 def update_reminder_tool(action_data: dict, user_id: str) -> dict:
     reminder_id = action_data.get("id")
     db = SessionLocal()
@@ -97,29 +128,53 @@ def update_reminder_tool(action_data: dict, user_id: str) -> dict:
             Reminder.user_id == user_id
         ).first()
         if not reminder:
-            return {"status": "not found"}
-        if action_data.get("title"):
-            reminder.title    = action_data["title"]
+            # Was {"status": "not found"}, which orchestrator.py does NOT
+            # treat as a failure (it only checks for an "error" key) \u2014 so a
+            # hallucinated or stale id produced a cheerful "Done!" for an
+            # update that never touched the database. Returning an error key
+            # makes the agent tell the user the truth and re-identify.
+            return {"error": "I couldn't find that reminder anymore \u2014 it may have been deleted. Want me to check your list again?"}
+
+        changed = []
+
+        # `in action_data`, not truthiness. The old checks were
+        # `if action_data.get("location")`, which meant an intentional ""
+        # (the user saying "no location") was indistinguishable from "not
+        # mentioned" and silently ignored \u2014 clearing a field was impossible.
+        for field, coerce in _UPDATABLE_FIELDS.items():
+            if field not in action_data:
+                continue
+            try:
+                setattr(reminder, field, coerce(action_data[field]))
+                changed.append(field)
+            except (TypeError, ValueError):
+                # One bad value shouldn't sink the whole update.
+                print(f"[tools] update: skipping bad value for {field!r}: {action_data[field]!r}")
+
+        # datetime is handled apart from the table above because an empty
+        # value means "leave it", not "clear it" \u2014 a reminder with no time
+        # can never fire, so it's never a valid thing to set.
         if action_data.get("datetime"):
-            reminder.datetime = datetime.fromisoformat(action_data["datetime"])
-        if action_data.get("location"):
-            reminder.location = action_data["location"]
-        if action_data.get("pre_alert_minutes") is not None:
-            reminder.pre_alert_minutes = str(action_data["pre_alert_minutes"])
-        if action_data.get("follow_up_minutes") is not None:
-            reminder.follow_up_minutes = str(action_data["follow_up_minutes"])
-        if action_data.get("duration_minutes") is not None:
-            reminder.duration_minutes = str(action_data["duration_minutes"])
-        # Reset notification flags so updated reminder fires again correctly
+            try:
+                reminder.datetime = datetime.fromisoformat(action_data["datetime"])
+                changed.append("datetime")
+            except ValueError:
+                return {"error": "That time didn't parse \u2014 could you say it again?"}
+
+        if not changed:
+            return {"error": "Nothing to change there \u2014 what did you want updated?"}
+
+        # Reset notification flags so the updated reminder fires again correctly
         reminder.notified       = False
         reminder.pre_alerted    = False
         reminder.follow_up_sent = False
+        reminder.missed         = False   # an edited reminder isn't missed anymore
         db.commit()
-        return {"status": "updated"}
+        return {"status": "updated", "changed": changed}
     except Exception as e:
         print(f"[tools] update_reminder_tool failed: {type(e).__name__}: {e}")
         db.rollback()
-        return {"error": "Could not save that update — please try again."}
+        return {"error": "Could not save that update \u2014 please try again."}
     finally:
         db.close()
 
@@ -137,6 +192,12 @@ def delete_reminders_tool(ids: list, user_id: str) -> dict:
                 db.delete(reminder)
                 deleted += 1
         db.commit()
+        if deleted == 0:
+            # Same class of bug as update's "not found": this used to return
+            # {"deleted": 0} with no error key, so orchestrator.py reported
+            # the agent's "Deleted." confirmation for a delete that removed
+            # nothing at all.
+            return {"error": "I couldn't find that one to delete \u2014 want me to pull up your list again?"}
         return {"deleted": deleted}
     except Exception as e:
         print(f"[tools] delete_reminders_tool failed: {type(e).__name__}: {e}")
@@ -147,15 +208,16 @@ def delete_reminders_tool(ids: list, user_id: str) -> dict:
 
 
 def _reminder_duration(r) -> int | None:
-    """Real duration if stored; else a type-based fallback for casual/routine
-    (always safe to assume instant); None for anything else, meaning 'unknown'."""
+    """Real duration if stored; else 0 for types where instant is always a
+    safe assumption; None for anything else, meaning 'unknown' — which
+    find_gaps surfaces so the agent can ask rather than silently guess."""
     stored = getattr(r, "duration_minutes", None)
     if stored not in (None, ""):
         try:
             return int(stored)
         except (TypeError, ValueError):
             pass
-    if r.type in ("casual", "routine"):
+    if r.type in _INSTANT_TYPES:
         return 0
     return None
 

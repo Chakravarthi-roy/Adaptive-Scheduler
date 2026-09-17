@@ -49,9 +49,11 @@ function filterReminders(reminders) {
   return reminders
 }
 
-const typeColors = {
-  important: '#c4501e', health: '#0a5c44', routine: '#0081a7', personal: '#6b4f8a', casual: '#a89a8a'
-}
+// REMOVED: a `typeColors` object lived here with its own hex values that
+// disagreed with cards.css, which disagreed with backend/scheduler.py. The
+// dot's colour now comes from the --accent variable the card already sets
+// from its data-type (see cards.css), so there's one place to change a
+// type's colour instead of four.
 
 export function renderReminders(allReminders) {
   const reminders = filterReminders(allReminders)
@@ -92,11 +94,11 @@ export function renderReminders(allReminders) {
 
     const isDemoVisitor = r.is_demo_reminder === true
     const card = document.createElement('div')
-    card.className      = `card${r.done ? ' is-done' : ''}${isDemo() ? ' demo-reminder' : ''}${isDemoVisitor ? ' demo-visitor-card' : ''}`
+    card.className      = `card${r.done ? ' is-done' : ''}${r.missed && !r.done ? ' is-missed' : ''}${isDemo() ? ' demo-reminder' : ''}${isDemoVisitor ? ' demo-visitor-card' : ''}`
     card.dataset.type   = r.type
-    card.style.animationDelay = `${i * 40}ms`
+    card.style.animationDelay = `${Math.min(i, 8) * 35}ms`   // capped — was unbounded, so card 20 sat blank for 800ms
     card.innerHTML = `
-      <div class="cdot" style="background:${typeColors[r.type] || '#aaa'}"></div>
+      <div class="cdot"></div>
       <div class="cbody">
         <div class="ctitle">${r.title}</div>
         <div class="csub">${time}${r.location ? ' · ' + r.location : ''}</div>

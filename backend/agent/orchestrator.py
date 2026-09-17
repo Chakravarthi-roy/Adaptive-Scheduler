@@ -68,6 +68,7 @@ _TERMINAL_ACTION_INTENT = {
     "search_reminders": "query",
     "find_gaps":         "query",
     "answer_user":       "query",
+    "end_conversation":  "close",
 }
 
 
@@ -226,6 +227,21 @@ async def run_loop(messages: list, system: str, user_id: str, now_str: str) -> d
                 "text": data.get("text", ""),
                 "items": data.get("items", []),
                 "messages": full_messages[1:],
+                "_action": action
+            }
+
+        elif action == "end_conversation":
+            # The agent decided the conversation is over. This is the ONLY
+            # place a "closing" type comes from — the frontend collapses the
+            # chat panel on it, exactly as if the user had tapped ✕.
+            #
+            # No "messages" key on purpose: the conversation is finished, so
+            # there's no history worth handing back. chat.js clears its own
+            # state on close anyway, and omitting it means a stale history
+            # can't survive into whatever the user says next.
+            return {
+                "type": "closing",
+                "text": data.get("text") or "All set 👋",
                 "_action": action
             }
 

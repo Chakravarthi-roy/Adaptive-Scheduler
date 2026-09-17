@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 80px 20px;
+  padding: 72px 24px;
   text-align: center;
 }
 .empty-icon {
@@ -32,31 +32,55 @@
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-soft);
   border-left: 3px solid transparent;
-  border-radius: 14px;
-  padding: 13px 15px;
+  border-radius: var(--r-md);
+  padding: 14px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: var(--sh-1);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   animation: cardIn 0.28s ease both;
 }
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgba(221,161,94,0.13);
+/* hover:hover so touch devices don't get a sticky hover state left behind
+   after a tap — the usual reason a card looks "stuck" on mobile. */
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    box-shadow: var(--sh-3);
+  }
 }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.card[data-type="important"] { border-left-color: #b5835a; }
-.card[data-type="health"]    { border-left-color: var(--sage); }
-.card[data-type="routine"]   { border-left-color: var(--brown); }
-.card[data-type="personal"]  { border-left-color: #6b4f8a; }
-.card[data-type="casual"]    { border-left-color: var(--mint); }
+/* One accent per card, set once and reused by the stripe, the dot and the
+   tag — so a type can never be half-styled again. `dues` and `office` were
+   missing entirely before and fell through to a transparent stripe and a
+   grey dot. */
+.card                        { --accent: var(--t-fallback); }
+.card[data-type="important"] { --accent: var(--t-important); }
+.card[data-type="health"]    { --accent: var(--t-health); }
+.card[data-type="routine"]   { --accent: var(--t-routine); }
+.card[data-type="personal"]  { --accent: var(--t-personal); }
+.card[data-type="dues"]      { --accent: var(--t-dues); }
+.card[data-type="office"]    { --accent: var(--t-office); }
 
-.cdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; align-self: flex-start; margin-top: 5px; }
+.card { border-left-color: var(--accent); }
+
+/* Colour comes from --accent now, not an inline style written by
+   reminders.js from its own separate colour table. */
+.cdot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 6px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
 .cbody { flex: 1; min-width: 0; }
 .ctitle {
   font-size: 14px;
@@ -84,12 +108,19 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.tag-important  { background: rgba(181,131,90,0.18); color: #7a4e20; }
-.tag-health     { background: rgba(204,213,174,0.4);  color: #5a6a3a; }
-.tag-routine    { background: rgba(221,161,94,0.18);  color: #9a6230; }
-.tag-personal   { background: rgba(107,79,138,0.15);  color: #6b4f8a; }
-.tag-casual     { background: var(--mint); color: var(--muted); }
-.tag-rec        { background: var(--cream); color: var(--muted); border: 1px solid var(--border); }
+/* Tinted from the card's own accent rather than six hand-mixed rgba values
+   that had to be kept in sync with six hex values by hand. color-mix does
+   the tinting; the accent itself is the text colour, which is legible on a
+   14% wash of the same hue. */
+.card .tag:not(.tag-rec) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.tag-rec {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
 
 .done-btn {
   width: 28px; height: 28px;
@@ -104,10 +135,40 @@
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   flex-shrink: 0;
 }
-.done-btn:hover { background: rgba(204,213,174,0.4); border-color: var(--sage); color: #5a6a3a; }
+.done-btn:hover {
+  background: color-mix(in srgb, var(--t-health) 14%, transparent);
+  border-color: var(--t-health);
+  color: var(--t-health);
+}
+.done-btn:active { transform: scale(0.92); }
 .done-btn svg   { pointer-events: none; }
-.card.is-done { opacity: 0.45; }
-.card.is-done .ctitle { text-decoration: line-through; }
+/* Done: receded, but not so faint it's unreadable — 0.45 opacity put the
+   title below contrast minimums against white. Desaturating the accent and
+   softening the text does the same job legibly. */
+.card.is-done {
+  --accent: var(--t-fallback);
+  background: color-mix(in srgb, var(--cream) 55%, var(--surface));
+  box-shadow: none;
+}
+.card.is-done .ctitle {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
+  color: var(--muted);
+}
+.card.is-done .csub { opacity: 0.7; }
+
+/* Missed: there's a whole Missed view in the nav, but a missed card looked
+   identical to an active one — the only thing distinguishing them was which
+   tab you happened to be on. */
+.card.is-missed {
+  border-left-color: #c0392b;
+  background: linear-gradient(
+    to right,
+    rgba(192,57,43,0.045),
+    var(--surface) 40%
+  );
+}
+.card.is-missed .ctitle { color: #8c2f24; }
 
 /* ── Skeleton loader ──────────────────────────────────────────────────── */
 @keyframes shimmer {
@@ -131,3 +192,10 @@
 .sk-title { height: 13px; width: 55%; }
 .sk-sub   { height: 10px; width: 38%; }
 .sk-tag   { height: 18px; width: 46px; border-radius: 20px; flex-shrink: 0; }
+/* Demo badge in the settings panel. Was using .tag-casual, a reminder-type
+   class that no longer exists — it's not a reminder type, so it gets its
+   own class rather than borrowing one. */
+.tag-demo {
+  background: color-mix(in srgb, var(--brown) 18%, transparent);
+  color: #8a5a20;
+}

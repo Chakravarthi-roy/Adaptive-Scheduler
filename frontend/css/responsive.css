@@ -56,3 +56,73 @@
   .record-icon svg { width: 20px; height: 20px; }
   .nav-icon svg    { width: 18px; height: 18px; }
 }
+/* ═══════════════════════════════════════════════════════════════════════
+   Added polish pass — laptop and mobile
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Large screens ───────────────────────────────────────────────────────
+   The app column was pinned to 640px at every size, so on a 1440px laptop
+   it sat as a narrow strip in a wide empty field with nothing behind it.
+   Giving the page a soft ground and the column a real surface makes it
+   read as an app window rather than a phone screenshot on a blank page. */
+@media (min-width: 900px) {
+  body {
+    background:
+      radial-gradient(
+        1200px 600px at 50% -10%,
+        rgba(233,237,201,0.55),
+        transparent 70%
+      ),
+      var(--cream);
+  }
+  .app {
+    max-width: 700px;
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+    box-shadow: var(--sh-2);
+  }
+  /* The hairline rules that bracket the column read as edges of a panel
+     now, so they should match the panel, not float independently. */
+  .app::before, .app::after { background: var(--border); }
+
+  /* Cards get a touch more room to breathe when there's room to give. */
+  .card { padding: 15px 18px; }
+  .ctitle { font-size: 14.5px; }
+}
+
+/* ── Chat panel on laptop ────────────────────────────────────────────────
+   190px of chat height is right on a phone and cramped on a laptop, where
+   there's plenty of vertical room and the user is more likely to be having
+   a longer back-and-forth. */
+@media (min-width: 900px) {
+  .chat-bubbles { max-height: min(300px, 40dvh); }
+  .bubble { max-width: 68%; font-size: 14px; }
+}
+
+/* ── Small phones ────────────────────────────────────────────────────────
+   Below ~360px the card row (dot + title + two tags + done button) runs out
+   of horizontal room and the title gets ellipsised to almost nothing. Drop
+   the repeat tag first — it's the least load-bearing thing in the row. */
+@media (max-width: 380px) {
+  .card { padding: 12px 13px; gap: 10px; }
+  .tag  { font-size: 8.5px; padding: 2px 6px; }
+  .tag-rec { display: none; }
+  .csub { font-size: 10px; }
+}
+
+/* ── Landscape phones ────────────────────────────────────────────────────
+   In landscape the fixed bottom nav plus the chat panel plus the type box
+   can add up to more than the viewport height. Shrink the chrome. */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --nav-h: 54px; --nav-gap: 10px; --rec-size: 46px; }
+  .chat-bubbles { max-height: 30dvh; }
+  .empty-state  { padding: 28px 20px; }
+}
+
+/* ── Safe areas ──────────────────────────────────────────────────────────
+   As an installed PWA on a notched phone the floating nav sat under the
+   home indicator. */
+@supports (padding: max(0px)) {
+  .bottom-nav {
+    bottom: max(var(--nav-gap), env(safe-area-inset-bottom));
+  }
+}

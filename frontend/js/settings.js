@@ -161,7 +161,7 @@ export function populateSettings() {
           <span>${getNickname()}</span>
           ${getEmail() ? `<span class="settings-hint">${getEmail()}</span>` : ''}
         </div>
-        ${isDemo() ? `<span class="tag tag-casual">demo</span>` : ''}
+        ${isDemo() ? `<span class="tag tag-demo">demo</span>` : ''}
       </div>
       ${isDemo() ? `
         <div class="settings-item" style="gap:12px">
