@@ -208,3 +208,28 @@ html, body { background: var(--surface); }
   .row-more { position: static; width: 44px; height: 44px; clip-path: none; flex-shrink: 0; margin-right: 8px; font-size: 24px; font-weight: 700; color: var(--text); cursor: pointer; }
   .card-row { padding-right: 0; }
 }
+
+/* Fixed heading and "next up"; only the content below scrolls */
+html, body { height: 100%; overflow: hidden; }
+.app { height: 100vh; height: 100dvh; min-height: 0; }
+.page-band { flex-shrink: 0; padding-top: max(20px, calc(env(safe-area-inset-top, 0px) + 8px)); }
+.content { min-height: 0; display: flex; flex-direction: column; padding: 0 0 calc(var(--nav-h) + var(--safe)); overflow-y: auto; overscroll-behavior: contain; }
+.content > * { flex-shrink: 0; }
+.content > .reminders-area { flex: 1; min-height: 0; overflow-y: auto; }
+.reminders-area > * { flex-shrink: 0; }
+.card.next-up { margin-bottom: 0; }
+.next-up .ctitle { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.reminders-area > .list-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 100px; }
+.settings-panel { padding-bottom: 24px; }
+/* Short screens (landscape): let "next up" scroll too, or the list has no room */
+@media (max-height: 560px) {
+  .reminders-area > .list-scroll { flex: none; overflow: visible; }
+}
+/* Menu: smaller box, bigger text, icons */
+.next-up.open .card-actions, .card:not(.next-up).open .card-actions { width: 180px; padding: 4px; gap: 2px; }
+.done-btn, .delete-btn { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; font-size: 16px; white-space: nowrap; }
+
+/* Bottom bar sits lower: shorter bar, less padding under the labels */
+:root { --nav-h: 66px; --safe: max(0px, calc(env(safe-area-inset-bottom, 0px) - 10px)); }
+.bottom-nav { align-items: flex-end; padding-bottom: calc(var(--safe) + 4px); }
+.bottom-nav .nav-btn:not(.nav-record) { height: 48px; }

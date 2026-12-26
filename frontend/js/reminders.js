@@ -86,6 +86,9 @@ export function renderReminders(allReminders) {
   const list = isUpcoming ? [...reminders].sort((a, b) => (ts(a) > ts(b)) - (ts(a) < ts(b))) : reminders
 
   area.innerHTML = ''
+  // Rows scroll inside their own box; the heading and "next up" stay put
+  const scroller = document.createElement('div')
+  scroller.className = 'list-scroll'
   list.forEach((r, i) => {
     const d = r.datetime ? new Date(r.datetime) : null
     const time = d ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--'
@@ -101,8 +104,8 @@ export function renderReminders(allReminders) {
     const id = _esc(r.id)
     const actions = `
       <div class="card-actions">
-        ${!r.done && currentView !== 'missed' ? `<button class="done-btn" onclick="markDone('${id}')">✓ Mark as done</button>` : ''}
-        <button class="delete-btn" onclick="deleteReminder('${id}')">Delete</button>
+        ${!r.done && currentView !== 'missed' ? `<button class="done-btn" onclick="markDone('${id}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Mark as done</span></button>` : ''}
+        <button class="delete-btn" onclick="deleteReminder('${id}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg><span>Delete</span></button>
         <span class="tag tag-${_esc(r.type)}">${_esc(r.type)}</span>
         ${r.repeat && r.repeat !== 'none' ? `<span class="tag tag-rec">${_esc(r.repeat)}</span>` : ''}
       </div>`
@@ -119,8 +122,9 @@ export function renderReminders(allReminders) {
       </div>
       <button class="row-more" aria-label="Options" aria-expanded="false" onclick="toggleCard(this)">⋮</button>
       ${actions}`
-    area.appendChild(card)
+    ;(hero ? area : scroller).appendChild(card)
   })
+  area.appendChild(scroller)
 }
 
 // One card open at a time; tapping it again closes it
@@ -133,7 +137,9 @@ export function toggleCard(btn) {
   })
   card.classList.toggle('open', open)
   // Open upwards when the row is close to the bottom bar
-  card.classList.toggle('up', card.getBoundingClientRect().bottom > window.innerHeight - 240)
+  const box = card.closest('.list-scroll')?.getBoundingClientRect()
+  const rect = card.getBoundingClientRect()
+  card.classList.toggle('up', !!box && rect.bottom + 120 > box.bottom && rect.top - 120 > box.top)
   btn.setAttribute('aria-expanded', String(open))
 }
 
