@@ -9,16 +9,11 @@ const _esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)}
 
 function showSkeleton() {
   document.getElementById('reminder-count').textContent = ''
-  const area = document.getElementById('reminders-area')
-  area.innerHTML = Array.from({length: 3}, () => `
-    <div class="card skeleton-card">
-      <div class="sk sk-dot"></div>
-      <div class="sk-body">
-        <div class="sk sk-title"></div>
-        <div class="sk sk-sub"></div>
-      </div>
-      <div class="sk sk-tag"></div>
-    </div>`).join('')
+  const bar = c => `<div class="sk ${c}"></div>`
+  const hero = currentView === 'reminders'
+    ? `<div class="skeleton-card sk-hero">${bar('sk-h1')}${bar('sk-h2')}</div>` : ''
+  document.getElementById('reminders-area').innerHTML = hero + Array.from({length: 6}, () =>
+    `<div class="skeleton-card sk-row">${bar('sk-title')}${bar('sk-sub')}</div>`).join('')
 }
 
 export async function loadReminders() {
@@ -162,3 +157,11 @@ export async function markDone(id) {
   })
   loadReminders()
 }
+// Any click closes an open menu or row (except the tap that just opened it)
+document.addEventListener('click', e => {
+  if (e.target.closest('.more-btn, .card-row')) return
+  document.querySelectorAll('.card.open').forEach(c => {
+    c.classList.remove('open')
+    c.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false')
+  })
+})

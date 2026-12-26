@@ -178,3 +178,17 @@ body { background: var(--surface); }
 .next-up.open .card-actions .tag { align-self: center; }
 /* Mic only on Reminders; stays while recording so it can be stopped */
 .bottom-nav:has(#nav-reminders:not(.active)) .nav-record:not(.recording):not(.processing) { display: none; }
+
+/* White behind the phone's top and bottom bars */
+html, body { background: var(--surface); }
+/* Menu buttons: no borders, no tags in the menu */
+.done-btn, .delete-btn, .done-btn:hover { border: 0; background: none; text-align: left; justify-content: flex-start; }
+.done-btn:hover, .delete-btn:hover { background: var(--mint); }
+.next-up .card-actions .tag { display: none; }
+/* Full-width loader */
+.sk-hero, .sk-row { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 18px 24px; }
+.sk-hero { padding: 56px 24px 32px; }
+.sk-hero .sk { height: 44px; width: 100%; }
+.sk-hero .sk-h2 { height: 18px; }
+.sk-row .sk-title { height: 22px; width: 100%; }
+.sk-row .sk-sub { height: 14px; width: 100%; }
