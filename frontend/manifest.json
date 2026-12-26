@@ -4,7 +4,7 @@
   "description": "Your personal voice reminder assistant",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fefae0",
+  "background_color": "#fffff",
   "theme_color": "#dda15e",
   "orientation": "portrait-primary",
   "icons": [
