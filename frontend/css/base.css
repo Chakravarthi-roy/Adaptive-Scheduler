@@ -3,25 +3,30 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
+  /* Black and white phase. Original colours, for later:
+     --brown #dda15e  --cream #fefae0  --sage #ccd5ae  --mint #e9edc9
+     --text #4a3520   --muted #8a7260  --line-rgb 221,161,94  --brown-hover #c48a4a */
+  --line-rgb: 0,0,0;
+  --brown-hover: #333333;
   /* ── Core palette — unchanged, this is the app's identity ─────────────── */
-  --brown:   #dda15e;
-  --cream:   #fefae0;
-  --sage:    #ccd5ae;
-  --mint:    #e9edc9;
+  --brown:   #111111;
+  --cream:   #ffffff;
+  --sage:    #dddddd;
+  --mint:    #f2f2f2;
 
   /* derived roles */
   --nav-bg:  var(--brown);
   --bg:      var(--cream);
   --band-bg: var(--mint);
   --surface: #ffffff;
-  --text:    #4a3520;
-  --muted:   #8a7260;
-  --border:  rgba(221,161,94,0.22);
+  --text:    #111111;
+  --muted:   #666666;
+  --border:  rgba(var(--line-rgb),0.22);
 
   /* A second, softer border for internal dividers, so every edge in the UI
      isn't the same weight — the old single --border was doing both jobs. */
-  --border-soft: rgba(221,161,94,0.13);
-  --text-dim:    #6b5540;   /* between --text and --muted; was missing */
+  --border-soft: rgba(var(--line-rgb),0.13);
+  --text-dim:    #444444;   /* between --text and --muted; was missing */
 
   /* ── Reminder type accents — THE single source of truth ──────────────────
      These previously existed in FOUR places that disagreed with each other:
@@ -34,19 +39,19 @@
      Four warm hues for personal life, two cooler ones for the money/work
      types — so "is this mine or is this admin" is legible at a glance
      before you've read a word of the card. */
-  --t-important: #c0521f;   /* rust — loudest, it should be */
-  --t-health:    #6f8f4f;   /* deepened sage, readable on white */
-  --t-routine:   #c98a3c;   /* the brand brown, darkened for contrast */
-  --t-personal:  #6b4f8a;   /* plum */
-  --t-dues:      #2f7a76;   /* teal — cool, so money reads as admin */
-  --t-office:    #4a6c9b;   /* slate blue — cool, same reason */
-  --t-fallback:  #a89a8a;
+  --t-important: #555555;   /* rust — loudest, it should be */
+  --t-health:    #555555;   /* deepened sage, readable on white */
+  --t-routine:   #555555;   /* the brand brown, darkened for contrast */
+  --t-personal:  #555555;   /* plum */
+  --t-dues:      #555555;   /* teal — cool, so money reads as admin */
+  --t-office:    #555555;   /* slate blue — cool, same reason */
+  --t-fallback:  #555555;
 
   /* ── Elevation — one warm-tinted scale instead of ad hoc rgba per file ── */
-  --sh-1: 0 1px 2px rgba(74,53,32,0.05);
-  --sh-2: 0 2px 8px rgba(74,53,32,0.07);
-  --sh-3: 0 6px 20px rgba(74,53,32,0.10);
-  --sh-4: 0 12px 34px rgba(74,53,32,0.14);
+  --sh-1: 0 1px 2px rgba(0,0,0,0.05);
+  --sh-2: 0 2px 8px rgba(0,0,0,0.07);
+  --sh-3: 0 6px 20px rgba(0,0,0,0.10);
+  --sh-4: 0 12px 34px rgba(0,0,0,0.14);
 
   /* ── Radii — deliberately NOT all the same. Bigger surfaces get bigger
      corners, so size carries hierarchy instead of every box looking alike. */
@@ -66,7 +71,7 @@ html {
   overflow-x: hidden;
 }
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -93,7 +98,7 @@ body {
   top: 0;
   bottom: calc(var(--nav-h) + var(--nav-gap) + 25px);
   width: 1px;
-  background: rgba(221,161,94,0.28);
+  background: rgba(var(--line-rgb),0.28);
   z-index: 3;
   pointer-events: none;
 }
@@ -112,7 +117,7 @@ body {
   z-index: 50;
   background: #c0392b;
   color: #fff;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 500;
   padding: 8px 16px;
@@ -146,15 +151,15 @@ body {
    grey bar is the one piece of unstyled chrome left in the UI. ───────── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(221,161,94,0.4) transparent;
+  scrollbar-color: rgba(var(--line-rgb),0.4) transparent;
 }
 *::-webkit-scrollbar { width: 6px; height: 6px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb {
-  background: rgba(221,161,94,0.4);
+  background: rgba(var(--line-rgb),0.4);
   border-radius: var(--r-pill);
 }
-*::-webkit-scrollbar-thumb:hover { background: rgba(221,161,94,0.6); }
+*::-webkit-scrollbar-thumb:hover { background: rgba(var(--line-rgb),0.6); }
 
 /* ── Reduced motion ──────────────────────────────────────────────────────
    The app has card entrance staggering, a pulsing record button, an

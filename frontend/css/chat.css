@@ -118,7 +118,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 10px rgba(221,161,94,0.15);
+  box-shadow: 0 2px 10px rgba(var(--line-rgb),0.15);
   transition: bottom 0.2s ease, background 0.15s;
 }
 .type-toggle:hover { background: var(--mint); }
@@ -134,7 +134,7 @@
   max-width: calc(var(--app-w) - 48px);
   z-index: 6;
   background: var(--surface);
-  border: 1.5px solid rgba(221,161,94,0.4);
+  border: 1.5px solid rgba(var(--line-rgb),0.4);
   border-radius: var(--r-md);
   padding: 8px 8px 8px 14px;
   display: none;
@@ -147,7 +147,7 @@
 .type-area input {
   flex: 1;
   font-size: 14px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   border: none; outline: none;
   background: transparent;
   color: var(--text);
@@ -163,7 +163,7 @@
   flex-shrink: 0;
   transition: background 0.15s;
 }
-.type-area button:hover { background: #c48a4a; }
+.type-area button:hover { background: var(--brown-hover); }
 .type-area button:active { transform: scale(0.94); }
 
 /* ── Agent thinking indicator ────────────────────────────────────────────

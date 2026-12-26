@@ -40,10 +40,6 @@ export function saveTokenForServiceWorker(token) {
 }
 export function clearTokenForServiceWorker() { return saveTokenForServiceWorker(null) }
 
-// Sync existing sessions too — people already logged in before this fix
-// shipped would otherwise have a token in localStorage but nothing in
-// IndexedDB until their next login, leaving notification actions broken
-// until then. Harmless to call on every load either way.
 export function syncTokenToServiceWorker() {
   if (getToken()) { saveTokenForServiceWorker(getToken()) }
 }

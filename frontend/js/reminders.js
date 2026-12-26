@@ -5,6 +5,8 @@ import { currentView } from './views.js'
 // ─── Reminders ────────────────────────────────────────────────────────────────
 let _allReminders = []
 
+const _esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+
 function showSkeleton() {
   document.getElementById('reminder-count').textContent = ''
   const area = document.getElementById('reminders-area')
@@ -83,38 +85,74 @@ export function renderReminders(allReminders) {
     return
   }
 
-  area.innerHTML = ''
-  reminders.forEach((r, i) => {
-    const time = r.datetime
-      ? new Date(r.datetime).toLocaleString('en-US', {
-          weekday: 'short', month: 'short', day: 'numeric',
-          hour: 'numeric', minute: '2-digit'
-        })
-      : 'No time set'
+  // Upcoming view is sorted soonest first, so the first one is "next up"
+  const isUpcoming = currentView === 'reminders'
+  const ts = r => r.datetime ? new Date(r.datetime).getTime() : Infinity
+  const list = isUpcoming ? [...reminders].sort((a, b) => (ts(a) > ts(b)) - (ts(a) < ts(b))) : reminders
 
-    const isDemoVisitor = r.is_demo_reminder === true
+  area.innerHTML = ''
+  list.forEach((r, i) => {
+    const d = r.datetime ? new Date(r.datetime) : null
+    const time = d ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--'
+    const day  = d ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No time set'
+    const people = Array.isArray(r.participants) ? r.participants.join(', ') : ''
+    const details = [r.location, people].filter(Boolean).map(_esc).join(' · ')
+    const hero = isUpcoming && i === 0
+
     const card = document.createElement('div')
-    card.className      = `card${r.done ? ' is-done' : ''}${r.missed && !r.done ? ' is-missed' : ''}${isDemo() ? ' demo-reminder' : ''}${isDemoVisitor ? ' demo-visitor-card' : ''}`
-    card.dataset.type   = r.type
-    card.style.animationDelay = `${Math.min(i, 8) * 35}ms`   // capped — was unbounded, so card 20 sat blank for 800ms
-    card.innerHTML = `
-      <div class="cdot"></div>
-      <div class="cbody">
-        <div class="ctitle">${r.title}</div>
-        <div class="csub">${time}${r.location ? ' · ' + r.location : ''}</div>
-      </div>
+    card.className = `card${hero ? ' next-up' : ''}${r.done ? ' is-done' : ''}${r.missed && !r.done ? ' is-missed' : ''}${isDemo() ? ' demo-reminder' : ''}${r.is_demo_reminder === true ? ' demo-visitor-card' : ''}`
+    card.dataset.type = r.type
+    card.style.animationDelay = `${Math.min(i, 8) * 35}ms`
+    const id = _esc(r.id)
+    const actions = `
       <div class="card-actions">
-        <span class="tag tag-${r.type}">${r.type}</span>
-        ${r.repeat !== 'none' ? `<span class="tag tag-rec">${r.repeat}</span>` : ''}
-        ${!r.done && currentView !== 'missed' ? `
-          <button class="done-btn" onclick="markDone('${r.id}')" title="Mark done">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-          </button>` : ''}
+        ${!r.done && currentView !== 'missed' ? `<button class="done-btn" onclick="markDone('${id}')">✓ Mark as done</button>` : ''}
+        <button class="delete-btn" onclick="deleteReminder('${id}')">Delete</button>
+        <span class="tag tag-${_esc(r.type)}">${_esc(r.type)}</span>
+        ${r.repeat && r.repeat !== 'none' ? `<span class="tag tag-rec">${_esc(r.repeat)}</span>` : ''}
       </div>`
+    card.innerHTML = hero ? `
+      <button class="more-btn" aria-label="Options" aria-expanded="false" onclick="toggleCard(this)">⋮</button>
+      <div class="next-label">Next up</div>
+      <div class="ctitle">${_esc(r.title)}</div>
+      <div class="ctime">${d ? `${day} · ${time}` : day}</div>
+      <div class="csub">${details}</div>
+      ${actions}` : `
+      <button class="card-row" aria-expanded="false" onclick="toggleCard(this)">
+        <span class="cbody"><span class="ctitle">${_esc(r.title)}</span><span class="csub">${details}</span></span>
+        <span class="cwhen"><span class="ctime">${time}</span><span class="cday">${day}</span></span>
+      </button>
+      ${actions}`
     area.appendChild(card)
   })
+}
+
+// One card open at a time; tapping it again closes it
+export function toggleCard(btn) {
+  const card = btn.closest('.card')
+  const open = !card.classList.contains('open')
+  document.querySelectorAll('.card.open').forEach(c => {
+    c.classList.remove('open')
+    c.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false')
+  })
+  card.classList.toggle('open', open)
+  btn.setAttribute('aria-expanded', String(open))
+}
+
+export async function deleteReminder(id) {
+  if (!confirm('Delete this reminder?')) return
+  try {
+    const res = await fetch(`${API_BASE}/reminders/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    })
+    if (res.status === 401) { handle401(); return }
+    if (!res.ok) { alert('Could not delete this reminder.'); return }
+    loadReminders()
+  } catch (err) {
+    console.error('delete failed:', err)
+    alert('Could not delete this reminder.')
+  }
 }
 
 export async function markDone(id) {

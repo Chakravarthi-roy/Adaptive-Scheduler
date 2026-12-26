@@ -18,7 +18,7 @@
   justify-content: space-between;
 }
 .app-wordmark {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Inter', sans-serif;
   font-size: 23px;
   font-weight: 700;
   color: var(--cream);
@@ -31,7 +31,7 @@
   gap: 1px;
 }
 .top-date {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 12px;
   color: rgba(254,250,224,0.82);
   letter-spacing: 0.04em;
@@ -43,7 +43,7 @@
   justify-content: flex-end;
 }
 .tz-badge {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -55,7 +55,7 @@
   text-transform: uppercase;
 }
 .top-time {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 500;
   color: var(--cream);
@@ -74,7 +74,7 @@
   flex-shrink: 0;
 }
 .page-title {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Inter', sans-serif;
   font-size: 21px;
   font-weight: 400;
   font-style: italic;
@@ -83,7 +83,7 @@
 }
 /* count badge — only show when non-empty (JS sets textContent) */
 .reminder-count {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 10px;
   background: var(--brown);
   color: var(--cream);
@@ -100,4 +100,4 @@
   overflow-y: auto;
   padding: 18px 16px;
   padding-bottom: calc(var(--nav-h) + var(--nav-gap) + 30px);
-}
+}

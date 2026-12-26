@@ -126,3 +126,55 @@
     bottom: max(var(--nav-gap), env(safe-area-inset-bottom));
   }
 }
+
+/* ═══ New layout ═══ keep at the end of the last stylesheet ═══ */
+:root { --nav-h: 84px; --nav-gap: 0px; --safe: env(safe-area-inset-bottom, 0px); --float: calc(var(--nav-h) + var(--safe) + 92px); }
+body { background: var(--surface); }
+.app { max-width: var(--app-w); background: var(--surface); box-shadow: none; }
+.app::before, .app::after, .top-bar { display: none; }
+.page-band { height: auto; padding: calc(44px + env(safe-area-inset-top, 0px)) 28px 8px; background: none; border: 0; align-items: baseline; }
+.page-title { font-size: 40px; font-style: normal; color: var(--text); line-height: 1.2; }
+.content { padding: 8px 0 calc(var(--float) + 16px); }
+#settings-panel, #demo-banner { margin-left: 16px; margin-right: 16px; }
+.reminders-area { gap: 0; }
+
+.card, .card.is-done, .card.is-missed { display: block; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.card:hover { transform: none; box-shadow: none; }
+.card-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cbody, .cbody > span, .cwhen > span { display: block; }
+.cwhen { text-align: right; flex-shrink: 0; }
+.card .ctitle { font-size: 19px; font-weight: 400; }
+.card .csub, .cday, .next-label { font-family: inherit; font-size: 13px; color: var(--muted); }
+.cwhen .ctime { font-size: 28px; font-weight: 300; }
+.card.is-missed .ctitle { color: var(--text); }
+.card.is-missed .cday::after { content: ' · missed'; color: #b02a1c; }
+.card .card-actions { display: none; flex-wrap: wrap; gap: 8px; padding: 0 24px 16px; }
+.card.open .card-actions { display: flex; }
+.done-btn, .delete-btn { width: auto; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 16px; font: inherit; font-size: 14px; cursor: pointer; }
+.delete-btn { color: #b02a1c; }
+
+.card.next-up { position: relative; text-align: center; padding: 56px 28px 28px; border-bottom: 1px solid #e4e4e4; margin-bottom: 8px; }
+.next-up .ctitle { white-space: normal; overflow-wrap: anywhere; font-size: 40px; font-weight: 300; line-height: 1.15; margin: 8px 0 12px; }
+.next-up .ctime { font-size: 18px; margin-bottom: 8px; }
+.more-btn { position: absolute; top: 0; right: 18px; width: 44px; height: 44px; border: 0; background: none; font-size: 26px; font-weight: 700; color: var(--text); cursor: pointer; }
+.next-up .card-actions { padding: 20px 0 0; justify-content: center; align-items: center; }
+.next-up.open .card-actions { position: absolute; right: 24px; top: 44px; z-index: 2; flex-direction: column; align-items: stretch; width: 200px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--sh-4); }
+
+.bottom-nav { left: 0; right: 0; bottom: 0; margin: 0 auto; transform: none; width: 100%; height: calc(var(--nav-h) + var(--safe)); padding: 0 8px var(--safe); background: var(--surface); border-top: 1px solid #e4e4e4; border-radius: 0; box-shadow: none; }
+.bottom-nav .nav-btn:not(.nav-record) { display: flex; flex-direction: column; gap: 4px; flex: 1; width: auto; height: 56px; border-radius: 12px; }
+.bottom-nav .nav-btn:hover:not(.nav-record) { background: var(--mint); }
+.bottom-nav .nav-label { display: block; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.bottom-nav .nav-icon, .bottom-nav .nav-btn:hover:not(.nav-record) .nav-icon, .bottom-nav .nav-label { color: #6b6b6b; }
+.bottom-nav .nav-btn.active .nav-icon, .bottom-nav .nav-btn.active .nav-label { color: var(--text); font-weight: 600; }
+.bottom-nav .nav-btn.active::after { display: none; }
+.bottom-nav .nav-record { position: absolute; left: 50%; margin: 0 0 0 -32px !important; bottom: calc(100% + 16px); width: 64px; height: 64px; box-shadow: var(--sh-4); }
+.bottom-nav .nav-record:not(.recording):not(.processing) { background: var(--brown); }
+.bottom-nav .nav-record:not(.recording):not(.processing) .record-icon { color: var(--cream); }
+.chat-bubbles, .type-area, .mic-toast, .settings-savebar { bottom: var(--float); }
+.chat-bubbles.type-open { bottom: calc(var(--float) + 60px); }
+.chat-close-btn, .type-toggle { width: 44px; height: 44px; }
+.chat-close-btn { left: calc(50% + 28px); }
+.type-toggle { left: calc(50% - 28px); }
+.next-up.open .card-actions .tag { align-self: center; }
+/* Mic only on Reminders; stays while recording so it can be stopped */
+.bottom-nav:has(#nav-reminders:not(.active)) .nav-record:not(.recording):not(.processing) { display: none; }

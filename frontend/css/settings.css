@@ -10,7 +10,7 @@
   margin-bottom: 14px;
 }
 .settings-label {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 9.5px;
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -26,14 +26,14 @@
   font-size: 13px;
   border-top: 1px solid var(--border);
 }
-.settings-value { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+.settings-value { font-family: 'Inter', sans-serif; font-size: 11px; color: var(--muted); }
 .settings-item-label {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 .settings-hint {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 9px;
   color: var(--muted);
   letter-spacing: 0.04em;
@@ -41,7 +41,7 @@
 }
 /* time picker input */
 .settings-time-input input[type="time"] {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 13px;
   color: var(--text);
   background: var(--cream);
@@ -74,7 +74,7 @@
 }
 .settings-stepper button:hover { background: var(--mint); border-color: var(--sage); }
 .settings-stepper span[id$="-display"] {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 500;
   color: var(--text);
@@ -82,13 +82,13 @@
   text-align: center;
 }
 .settings-unit {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 10px;
   color: var(--muted);
   letter-spacing: 0.05em;
 }
 .settings-select {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 11px;
   color: var(--text);
   background: var(--cream);
@@ -103,7 +103,7 @@
 .settings-select:focus { border-color: var(--brown); }
 .toggle {
   width: 40px; height: 22px;
-  background: rgba(221,161,94,0.2);
+  background: rgba(var(--line-rgb),0.2);
   border-radius: 11px;
   cursor: pointer;
   position: relative;
@@ -148,7 +148,7 @@
   pointer-events: auto;
 }
 .settings-savebar-label {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 12.5px;
   color: var(--muted);
   flex: 1;
@@ -158,7 +158,7 @@
 .settings-savebar-save {
   padding: 8px 16px;
   border-radius: 10px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -175,7 +175,7 @@
   background: var(--brown);
   color: var(--cream);
 }
-.settings-savebar-save:hover { background: #c48a4a; }
+.settings-savebar-save:hover { background: var(--brown-hover); }
 
 /* ── Sign out — fixed, bottom-center, red (the destructive/final action) ─ */
 /* ── Sign out — sits at the end of the settings list, below About. Scrolls
@@ -188,7 +188,7 @@
   background: #c0392b;
   color: #fff;
   border: none;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -196,4 +196,4 @@
   transition: background 0.15s, transform 0.1s;
 }
 .signout-btn:hover  { background: #a5311f; }
-.signout-btn:active { transform: scale(0.98); }
+.signout-btn:active { transform: scale(0.98); }

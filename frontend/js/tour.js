@@ -37,8 +37,8 @@ const TOUR_STEPS = [
   {
     id: 4,
     title: '✅ Mark it done',
-    text:  'Tap ✓ when you\'ve done it. Or tap Done in the notification.',
-    target: '.done-btn',
+    text:  'Tap ⋮, then Mark as done. Or tap Done in the notification.',
+    target: '.more-btn',
     next: 'Next →',
     autoTrigger: true
   },
@@ -81,17 +81,17 @@ function _injectDemoStyles() {
   style.textContent = `
     /* ── Demo reminder card (owner's view of demo users' reminders) ─────── */
     .card.demo-visitor-card {
-      background: rgba(221,161,94,0.07);
-      border: 1.5px dashed rgba(221,161,94,0.45);
+      background: rgba(var(--line-rgb),0.07);
+      border: 1.5px dashed rgba(var(--line-rgb),0.45);
     }
     .demo-visitor-badge {
-      font-family: 'DM Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 8px;
       letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--brown);
-      background: rgba(221,161,94,0.15);
-      border: 1px solid rgba(221,161,94,0.3);
+      background: rgba(var(--line-rgb),0.15);
+      border: 1px solid rgba(var(--line-rgb),0.3);
       border-radius: 20px;
       padding: 2px 7px;
       flex-shrink: 0;
@@ -99,17 +99,17 @@ function _injectDemoStyles() {
 
     /* ── Demo reminder card ──────────────────────────────────────────────── */
     .card.demo-reminder {
-      background: rgba(221,161,94,0.06);
-      border-color: rgba(221,161,94,0.35);
+      background: rgba(var(--line-rgb),0.06);
+      border-color: rgba(var(--line-rgb),0.35);
     }
     .demo-badge {
-      font-family: 'DM Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 8.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--brown);
-      background: rgba(221,161,94,0.18);
-      border: 1px solid rgba(221,161,94,0.3);
+      background: rgba(var(--line-rgb),0.18);
+      border: 1px solid rgba(var(--line-rgb),0.3);
       border-radius: 20px;
       padding: 2px 8px;
       flex-shrink: 0;
@@ -175,13 +175,13 @@ function _injectDemoStyles() {
       margin-bottom: 10px;
     }
     .tour-counter {
-      font-family: 'DM Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 10px;
       color: var(--muted);
       letter-spacing: 0.06em;
     }
     .tour-skip-btn {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 12px;
       color: var(--muted);
       background: none;
@@ -190,14 +190,14 @@ function _injectDemoStyles() {
       padding: 2px 0;
     }
     .tour-title {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-weight: 600;
       font-size: 13.5px;
       color: var(--text);
       margin-bottom: 4px;
     }
     .tour-text {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 12px;
       color: var(--muted);
       line-height: 1.5;
@@ -215,13 +215,13 @@ function _injectDemoStyles() {
       background: var(--brown);
       color: var(--cream);
       border: none;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-weight: 600;
       font-size: 13px;
       cursor: pointer;
       transition: background 0.15s;
     }
-    .tour-next-btn:hover { background: #c48a4a; }
+    .tour-next-btn:hover { background: var(--brown-hover); }
 
     /* ── Done button pulse on step 4 ─────────────────────────────────────── */
     .tour-done-pulse {
@@ -229,7 +229,7 @@ function _injectDemoStyles() {
     }
     @keyframes donePulse {
       0%,100% { box-shadow: none; }
-      50%      { box-shadow: 0 0 0 5px rgba(221,161,94,0.45); border-radius: 8px; }
+      50%      { box-shadow: 0 0 0 5px rgba(var(--line-rgb),0.45); border-radius: 8px; }
     }
   `
   document.head.appendChild(style)
@@ -316,7 +316,7 @@ export function showTourStep(id) {
   // Pulse the done button on step 4
   if (id === 4) {
     setTimeout(() => {
-      const doneBtn = document.querySelector('.done-btn')
+      const doneBtn = document.querySelector('.more-btn')
       if (doneBtn) {
         doneBtn.classList.add('tour-done-pulse')
         setTimeout(() => doneBtn.classList.remove('tour-done-pulse'), 6000)
@@ -357,4 +357,4 @@ export function endTour() {
 export function removeTourUI() {
   if (_tourEl) { _tourEl.remove(); _tourEl = null }
   if (_spotEl) { _spotEl.remove(); _spotEl = null }
-}
+}

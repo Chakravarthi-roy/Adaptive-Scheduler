@@ -18,7 +18,7 @@ syncTokenToServiceWorker()
 
 import { switchView } from './views.js'
 import { saveSettings, stepValue, toggleVibration, updateClock, onSettingsFieldChange, commitSettings, cancelSettingsChanges } from './settings.js'
-import { markDone, loadReminders } from './reminders.js'
+import { markDone, loadReminders, toggleCard, deleteReminder } from './reminders.js'
 import { setupDemoMode, endTour, _nextTourStep, _pauseForAction, _waitForSave } from './tour.js'
 import { initPush } from './push.js'
 import { initOfflineIndicator } from './offline.js'
@@ -34,6 +34,8 @@ window.onSettingsFieldChange  = onSettingsFieldChange
 window.commitSettings         = commitSettings
 window.cancelSettingsChanges  = cancelSettingsChanges
 window.markDone         = markDone
+window.toggleCard       = toggleCard
+window.deleteReminder   = deleteReminder
 window.logout           = logout
 window.endTour          = endTour
 window._nextTourStep    = _nextTourStep
@@ -55,8 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const visitorStyle = document.createElement('style')
   visitorStyle.textContent = `
     .card.demo-visitor-card {
-      background: rgba(221,161,94,0.07);
-      border: 1.5px dashed rgba(221,161,94,0.45);
+      background: rgba(var(--line-rgb),0.07);
+      border: 1.5px dashed rgba(var(--line-rgb),0.45);
     }
   `
   document.head.appendChild(visitorStyle)
@@ -75,4 +77,4 @@ document.addEventListener('DOMContentLoaded', () => {
   loadReminders()
   initPush()
   initOfflineIndicator()
-})
+})

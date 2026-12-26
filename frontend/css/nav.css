@@ -17,8 +17,8 @@
   z-index: 10;
   box-shadow:
     0 -2px 0 rgba(255,255,255,0.12) inset,
-    0 10px 36px rgba(221,161,94,0.35),
-    0 3px 10px  rgba(221,161,94,0.2);
+    0 10px 36px rgba(var(--line-rgb),0.35),
+    0 3px 10px  rgba(var(--line-rgb),0.2);
 }
 
 /* ── Nav buttons (icons only, no labels) ──────────────────────────────── */
@@ -48,7 +48,7 @@
 .nav-btn:hover:not(.nav-record) .nav-icon { color: rgba(254,250,224,0.75); }
 
 .nav-label {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -85,13 +85,13 @@
   cursor: pointer;
   box-shadow:
     0 4px 0 rgba(0,0,0,0.08),
-    0 8px 24px rgba(221,161,94,0.4),
+    0 8px 24px rgba(var(--line-rgb),0.4),
     0 0 0 5px rgba(254,250,224,0.2);
   transition: transform 0.15s, box-shadow 0.15s;
 }
 .nav-record:hover {
   transform: scale(1.06);
-  box-shadow: 0 6px 0 rgba(0,0,0,0.08), 0 10px 30px rgba(221,161,94,0.5), 0 0 0 7px rgba(254,250,224,0.18);
+  box-shadow: 0 6px 0 rgba(0,0,0,0.08), 0 10px 30px rgba(var(--line-rgb),0.5), 0 0 0 7px rgba(254,250,224,0.18);
 }
 .record-ring {
   position: absolute;
@@ -136,7 +136,7 @@
   transform: translateX(-50%) translateY(6px);
   background: var(--text);
   color: var(--cream);
-  font-family: 'DM Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-size: 11px;
   letter-spacing: 0.05em;
   padding: 6px 16px;
@@ -147,4 +147,4 @@
   transition: opacity 0.2s, transform 0.2s;
   z-index: 8;
 }
-.mic-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.mic-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
