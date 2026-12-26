@@ -113,10 +113,11 @@ export function renderReminders(allReminders) {
       <div class="ctime">${d ? `${day} · ${time}` : day}</div>
       <div class="csub">${details}</div>
       ${actions}` : `
-      <button class="card-row" aria-expanded="false" onclick="toggleCard(this)">
+      <div class="card-row">
         <span class="cbody"><span class="ctitle">${_esc(r.title)}</span><span class="csub">${details}</span></span>
         <span class="cwhen"><span class="ctime">${time}</span><span class="cday">${day}</span></span>
-      </button>
+      </div>
+      <button class="row-more" aria-label="Options" aria-expanded="false" onclick="toggleCard(this)">⋮</button>
       ${actions}`
     area.appendChild(card)
   })
@@ -131,6 +132,8 @@ export function toggleCard(btn) {
     c.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false')
   })
   card.classList.toggle('open', open)
+  // Open upwards when the row is close to the bottom bar
+  card.classList.toggle('up', card.getBoundingClientRect().bottom > window.innerHeight - 240)
   btn.setAttribute('aria-expanded', String(open))
 }
 
@@ -157,9 +160,32 @@ export async function markDone(id) {
   })
   loadReminders()
 }
-// Any click closes an open menu or row (except the tap that just opened it)
+// ─── Menus: long press to open (touch), tap outside to close ─────────────────
+let _pressTimer = null, _pressStart = null, _longPressed = false
+const _cancelPress = () => clearTimeout(_pressTimer)
+
+document.addEventListener('pointerdown', e => {
+  _longPressed = false
+  _cancelPress()
+  const row = e.target.closest('.card-row')
+  if (!row || e.pointerType === 'mouse') return
+  _pressStart = { x: e.clientX, y: e.clientY }
+  _pressTimer = setTimeout(() => {
+    _longPressed = true
+    if (!row.closest('.card').classList.contains('open')) toggleCard(row)
+    if (navigator.vibrate) navigator.vibrate(30)
+  }, 500)
+})
+document.addEventListener('pointermove', e => {
+  if (_pressStart && Math.hypot(e.clientX - _pressStart.x, e.clientY - _pressStart.y) > 10) _cancelPress()
+})
+document.addEventListener('pointerup', _cancelPress)
+document.addEventListener('pointercancel', _cancelPress)   // fires when the list scrolls
+document.addEventListener('contextmenu', e => { if (e.target.closest('.card-row')) e.preventDefault() })
+
 document.addEventListener('click', e => {
-  if (e.target.closest('.more-btn, .card-row')) return
+  if (_longPressed) { _longPressed = false; return }   // the release after a long press
+  if (e.target.closest('.more-btn, .row-more, .card-actions')) return
   document.querySelectorAll('.card.open').forEach(c => {
     c.classList.remove('open')
     c.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false')

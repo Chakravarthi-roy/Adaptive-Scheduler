@@ -192,3 +192,19 @@ html, body { background: var(--surface); }
 .sk-hero .sk-h2 { height: 18px; }
 .sk-row .sk-title { height: 22px; width: 100%; }
 .sk-row .sk-sub { height: 14px; width: 100%; }
+
+/* Row menus */
+.card { position: relative; animation: none; }
+.card.open { z-index: 6; }
+.card:not(.next-up), .card.is-done:not(.next-up), .card.is-missed:not(.next-up) { display: flex; align-items: center; }
+.card-row { flex: 1; min-width: 0; cursor: default; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.card:not(.next-up).open .card-actions { position: absolute; right: 24px; top: calc(100% - 12px); flex-direction: column; align-items: stretch; width: 200px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--sh-4); }
+.card:not(.next-up).open.up .card-actions { top: auto; bottom: calc(100% - 12px); }
+.card-actions .tag { display: none; }
+/* Touch: dots hidden from view (long press instead), still there for screen readers */
+.row-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; background: none; }
+/* Laptop: dots beside the time */
+@media (hover: hover) and (pointer: fine) {
+  .row-more { position: static; width: 44px; height: 44px; clip-path: none; flex-shrink: 0; margin-right: 8px; font-size: 24px; font-weight: 700; color: var(--text); cursor: pointer; }
+  .card-row { padding-right: 0; }
+}
